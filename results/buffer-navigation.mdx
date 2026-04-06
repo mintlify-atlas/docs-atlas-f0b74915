@@ -1,0 +1,66 @@
+---
+title: "Buffer navigation"
+description: "How to navigate and manage results buffers, including key bindings and the buffer tree."
+---
+
+Results buffers are `grep-mode` compatible. `compile-goto-error`, `next-error`, and any other tool that speaks grep format work out of the box.
+
+## Keys in results buffer
+
+| Key | Action |
+|-----|--------|
+| `RET` | Visit file at point (or activate header button) |
+| `n` | Next match (preview in other window) |
+| `p` | Previous match (preview in other window) |
+| `.` | Search word at point as a new root search |
+| `f` | Filter further |
+| `r` | Filter further by date range |
+| `u` | Go up to parent buffer |
+| `d` | Go down to child buffer |
+| `t` | Show the buffer tree |
+| `k` | Kill this buffer |
+| `K` | Kill this buffer and all descendants |
+| `M-k` | Kill the whole tree |
+| `c` | Copy MOC to kill ring |
+| `N` | Create new note and insert current results MOC |
+| `D` | Describe discoverability for file at point |
+| `Y` | Append mentions MOC to origin note and kill tree (mentions buffers only) |
+| `C-c C-c` | Compose a composite note |
+| `P` | Toggle pin on this search (frecency) |
+| `g` | Replay full search chain, refreshing results |
+| `v` | Cycle view mode (Full → Compact → Files) |
+| `1` / `2` / `3` | Jump to Full / Compact / Files view |
+| `?` | Show help |
+
+<Note>
+`f` is bound to `haystack-filter-further` in results buffers. This shadows `follow-mode`, which is normally bound to `f` in some configurations. If you rely on `follow-mode`, rebind `haystack-filter-further` in `haystack-results-mode-map`.
+</Note>
+
+## Buffer tree
+
+`haystack-show-tree` (`t` in a results buffer, or `C-c h t` globally) opens a tree view of all open Haystack buffers. The current buffer is marked with `←`.
+
+```
+;;;;  Haystack — buffer tree
+;;;;------------------------------------------------------------
+
+  rust
+  ├── /cargo  ←
+  │   └── !/async
+  └── /tokio
+```
+
+### Tree buffer keys
+
+| Key | Action |
+|-----|--------|
+| `RET` | Visit buffer and close tree |
+| `n` | Next item |
+| `p` | Previous item |
+| `M-n` | Next sibling (same depth) |
+| `M-p` | Previous sibling (same depth) |
+| `q` | Close tree window |
+| `k` | Kill buffer at point |
+| `K` | Kill subtree at point |
+| `M-k` | Kill whole tree |
+| `?` | Show help |

@@ -1,0 +1,53 @@
+---
+title: "Expansion groups"
+description: "Synonym system for bridging vocabulary gaps without rewriting notes"
+---
+
+Expansion groups let you link terms so any search for one automatically expands to all members of the group. When you associate "rust" and "rustlang," Haystack rewrites the search to a ripgrep alternation across both terms — no notes need editing.
+
+```
+;; After (haystack-associate "rust" "rustlang"):
+root=(rust|rustlang)   ← shown in the buffer header
+```
+
+Groups are stored in `.expansion-groups.el` in your notes directory and loaded automatically at startup.
+
+<Warning>
+Expansion groups should be rare. They are for genuine synonyms — different words your notes actually use for the same concept. Over-using them kills the granularity that makes progressive filtering work: if your "programming" group expands to ten terms, every search starts broad and every filter step removes less signal. When in doubt, don't create a group — use `=` to search literally and let the filter tree do the narrowing.
+</Warning>
+
+## Building groups
+
+`haystack-associate` links two terms into a group. Run it interactively or call it from Elisp:
+
+```
+M-x haystack-associate RET rust RET rustlang RET
+```
+
+Haystack handles all four cases automatically:
+
+- **New group** — creates a fresh group with both terms
+- **Adding to an existing group** — appends the new term to the matched group
+- **Moving between groups** — prompts for confirmation before moving a term
+- **Already grouped** — detects the relationship and does nothing
+
+Both single-word and multi-word terms are supported.
+
+## Exclusivity guardrail
+
+If a filter term is already in the root search's expansion group, Haystack blocks it and suggests the `=` prefix to search literally instead. This prevents pointless redundant filters that would narrow nothing.
+
+## Managing groups
+
+| Command | Description |
+|---------|-------------|
+| `haystack-associate` | Link two terms into a group |
+| `haystack-rename-group-root` | Rename the canonical root term — atomically updates frecency chain keys and renames any affected composite files |
+| `haystack-dissolve-group` | Remove an entire group; all members revert to literal matching |
+| `haystack-describe-expansion-groups` | Display all groups in a readable buffer |
+| `haystack-validate-groups` | Check for duplicate terms across groups |
+| `haystack-reload-expansion-groups` | Force-reload groups from disk |
+
+<Tip>
+Use `haystack-describe-expansion-groups` to audit your groups periodically. It's easy to accumulate groups over time without noticing the cost to filter granularity.
+</Tip>

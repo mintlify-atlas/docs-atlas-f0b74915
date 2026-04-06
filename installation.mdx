@@ -1,0 +1,98 @@
+---
+title: "Installation"
+description: "Add Haystack to your Emacs configuration. Requires Emacs 28.1+ and ripgrep on your PATH."
+---
+
+## Requirements
+
+Before installing, make sure you have:
+
+- **Emacs 28.1 or later** — check with `M-x emacs-version`
+- **ripgrep (`rg`) on your `PATH`** — install from [github.com/BurntSushi/ripgrep](https://github.com/BurntSushi/ripgrep) or via your system package manager
+- **Linux, macOS, or WSL** — native Windows is not supported
+
+<Warning>
+Haystack will error on first use if `rg` is not found on your `PATH`. Verify with `which rg` (or `rg --version`) in a terminal before proceeding.
+</Warning>
+
+## Install Haystack
+
+Clone the repository to a location on your machine:
+
+```bash
+git clone https://github.com/WJVincent/haystack.el /path/to/haystack
+```
+
+Then load it using one of the two methods below.
+
+<CodeGroup>
+
+```elisp Manual (load-path)
+(add-to-list 'load-path "/path/to/haystack")
+(require 'haystack)
+```
+
+```elisp use-package
+(use-package haystack
+  :load-path "/path/to/haystack")
+```
+
+</CodeGroup>
+
+<Note>
+Replace `/path/to/haystack` with the actual path where you cloned the repository.
+</Note>
+
+## Configure Haystack
+
+<Steps>
+  <Step title="Set your notes directory">
+    Tell Haystack where your notes live. This is the only required setting.
+
+    ```elisp
+    (setq haystack-notes-directory "~/notes")
+    ```
+
+    If the directory doesn't exist yet, Haystack will offer to create it the first time you run a search.
+  </Step>
+  <Step title="Bind the prefix map">
+    Haystack ships with a prefix map but leaves it unbound by default — `C-c <letter>` bindings are reserved for users. Bind it wherever you like:
+
+    ```elisp
+    (global-set-key (kbd "C-c h") haystack-prefix-map)
+    ```
+
+    This gives you `C-c h s` to search, `C-c h n` to create a note, and so on. See the [keybindings reference](/reference/keybindings) for the full list.
+  </Step>
+  <Step title="Verify the setup">
+    Open Emacs, then run:
+
+    ```
+    M-x haystack-run-root-search
+    ```
+
+    You should be prompted for a search term. If you see an error about `rg` not being found, check your `PATH`. If you see an error about `haystack-notes-directory`, confirm the path you set in step 1.
+  </Step>
+</Steps>
+
+## Try demo mode first
+
+Not sure if Haystack's workflow fits you? Try it on a bundled corpus of 110 notes before touching your own files:
+
+```
+M-x haystack-demo
+```
+
+This copies the demo notes into a temporary directory and points Haystack there. Your real `haystack-notes-directory` is untouched. A warning banner appears in every results buffer as a reminder.
+
+When you're done:
+
+```
+M-x haystack-demo-stop
+```
+
+This kills all demo buffers, deletes the temporary directory, and restores your previous configuration.
+
+<Note>
+The demo corpus spans Emacs, Lisp, PKM, and humanistic topics across eight file types. It comes with pre-built expansion groups and a guided walkthrough in `demo/README.org`.
+</Note>

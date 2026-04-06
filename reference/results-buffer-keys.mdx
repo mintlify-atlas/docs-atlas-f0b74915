@@ -1,0 +1,95 @@
+---
+title: "Results buffer keys"
+description: "All keybindings active inside Haystack results buffers"
+---
+
+## Results buffer (`haystack-results-mode-map`)
+
+These keys are active in any `*haystack:…*` results buffer.
+
+| Key | Action |
+|-----|--------|
+| `RET` | Visit file at point (or activate a header button) |
+| `n` | Next match — preview in other window |
+| `p` | Previous match — preview in other window |
+| `.` | Search word at point (or active region) as a new root search |
+| `f` | Filter further — narrow results to files also matching a new term |
+| `r` | Filter further by date range (line-level) |
+| `u` | Go up to parent buffer |
+| `d` | Go down to child buffer |
+| `t` | Show the buffer tree |
+| `k` | Kill this buffer |
+| `K` | Kill this buffer and all descendants |
+| `M-k` | Kill the whole tree (walk to root, then kill all) |
+| `c` | Copy MOC links to kill ring (deduplicated by file, one link per file) |
+| `N` | Create a new note and insert the current results MOC into it |
+| `D` | Describe discoverability for the file at point |
+| `Y` | Append mentions MOC to the origin note and kill the tree (mentions buffers only) |
+| `C-c C-c` | Compose a composite note from this buffer's results |
+| `P` | Toggle pin on this search chain (frecency) |
+| `g` | Rerun the search and refresh this buffer |
+| `v` | Cycle view mode: Full → Compact → Files |
+| `1` | Jump to Full view directly |
+| `2` | Jump to Compact view directly |
+| `3` | Jump to Files view directly |
+| `?` | Show help |
+
+<Note>
+  Results buffers are `grep-mode` compatible. `compile-goto-error`, `next-error`, and any other tool that speaks grep format work out of the box.
+</Note>
+
+<Warning>
+  `f` is bound to `haystack-filter-further`, which shadows `follow-mode`. If you rely on `follow-mode`, rebind `haystack-filter-further` in `haystack-results-mode-map`. See [Keybindings](/reference/keybindings) for an example.
+</Warning>
+
+## Buffer tree (`haystack-tree-mode-map`)
+
+These keys are active in the `*haystack-tree*` buffer opened by `haystack-show-tree`.
+
+| Key | Action |
+|-----|--------|
+| `RET` | Visit the buffer at point and close the tree |
+| `n` | Next item |
+| `p` | Previous item |
+| `M-n` | Next sibling (same depth level) |
+| `M-p` | Previous sibling (same depth level) |
+| `q` | Close the tree window |
+| `k` | Kill the buffer at point |
+| `K` | Kill the buffer at point and all its descendants |
+| `M-k` | Kill the entire tree rooted at point |
+| `?` | Show help |
+
+## Discoverability buffer (`haystack-discoverability-mode`)
+
+These keys are active in the discoverability analysis buffer opened by `haystack-describe-discoverability`.
+
+| Key | Action |
+|-----|--------|
+| `RET` | Launch a Haystack search for the term at point |
+| `a` | Add the term at point to the stop word list |
+| `q` | Close the buffer |
+
+## Frecent diagnostic buffer (`haystack-frecent-mode-map`)
+
+These keys are active in the buffer opened by `haystack-describe-frecent`.
+
+| Key | Action |
+|-----|--------|
+| `s` | Cycle sort order (score → frequency → recency → score) |
+| `t` | Sort by score |
+| `f` | Sort by frequency (visit count) |
+| `r` | Sort by recency (last accessed) |
+| `v` | Toggle between all entries and leaf-only view |
+| `p` | Toggle pin at point |
+| `k` | Kill the entry at point (with confirmation) |
+| `K` | Kill all entries in the active region |
+| `?` | Show help |
+
+## Compose staging buffer (`haystack-compose-mode-map`)
+
+These keys are active in the composite staging buffer opened by `haystack-compose` or `C-c C-c` in a results buffer.
+
+| Key | Action |
+|-----|--------|
+| `C-c C-c` | Commit — write the composite to `@comp__CHAIN.org` in your notes directory |
+| `C-c C-k` | Discard — close the staging buffer without saving |

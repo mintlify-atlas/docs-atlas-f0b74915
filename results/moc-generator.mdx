@@ -1,0 +1,83 @@
+---
+title: "MOC generator"
+description: "Generating maps of content — lists of links to search results for assembling index notes."
+---
+
+A Map of Content (MOC) is a list of links to your search results. It captures *where* your results are — links to files — and is useful for assembling an index note from a set of search hits.
+
+<Info>
+A MOC is different from a composite. A MOC captures where results are (links to files). A composite captures what they say (excerpted content committed to a file). See the composite notes documentation for that workflow.
+</Info>
+
+## Two-step workflow
+
+The MOC workflow is intentionally split across two steps:
+
+1. Press `c` in a results buffer to copy MOC links to the kill ring. Links are deduplicated by file — one link per file, regardless of how many match lines a file has.
+2. Navigate to your target buffer, then press `C-c h y` (`haystack-yank-moc`) to yank the MOC at point.
+
+This split lets you inspect the results before inserting and respects cursor position in the target buffer.
+
+### Create a new note with the MOC in one step
+
+Press `N` in a results buffer (`haystack-new-note-with-moc`) to prompt for a slug and extension, create the note, open it, and insert the current results MOC immediately — without leaving the results buffer in between. The MOC text is also pushed to the kill ring.
+
+## Link formats by file type
+
+Links are formatted based on the destination file's extension:
+
+| File type | Format |
+|-----------|--------|
+| Org | `[[file:path::line][Title]]` |
+| Markdown | `[Title](path#Lline)` |
+| Code files | Link in the file's comment syntax |
+| Other | `Title — path:line` |
+
+## Structured data output for code files
+
+Set `haystack-moc-code-style` to `'data` to yank language-appropriate data structures instead of comment lines when the target buffer is a code file:
+
+| Language | Output |
+|----------|--------|
+| JS / TS / JSX / TSX | `const haystack = [{ title, path, line }, ...]` |
+| Python | `haystack = [{"title": ..., "path": ..., "line": ...}, ...]` |
+| Lisp dialects (Elisp, CL, Scheme, Clojure) | `(defvar haystack '((:title ... :path ... :line ...) ...))` |
+| Lua / Fennel | `local haystack = {{ title = ..., path = ..., line = ... }, ...}` |
+
+Each block opens with a comment line containing the full search chain for reference.
+
+<Note>
+The default value of `haystack-moc-code-style` is `'data`, which produces structured data for code files.
+</Note>
+
+## Adding a custom language formatter
+
+Register a function that takes `(loci chain)` and returns a string, then add it to `haystack-moc-data-formatters` (an alist of file extension → formatter function).
+
+Each locus is a cons cell `(path . line-number)`. `chain` is a string like `"rust > async"` for use as a comment header.
+
+```elisp
+;; Example: Ruby array-of-hashes formatter
+(defun my-haystack-moc-ruby (loci chain)
+  (let ((entries
+         (mapcar (lambda (locus)
+                   ;; (car locus) → absolute path string
+                   ;; (cdr locus) → integer line number
+                   (format "  { title: %s, path: %s, line: %d },"
+                           (haystack-moc-quote-string
+                            ;; haystack--pretty-title strips the
+                            ;; timestamp prefix and extension
+                            (haystack--pretty-title
+                             (file-name-nondirectory (car locus))))
+                           (haystack-moc-quote-string (car locus))
+                           (cdr locus)))
+                 loci)))
+    (concat "# haystack: " chain "\n"
+            "HAYSTACK = [\n"
+            (mapconcat #'identity entries "\n")
+            "\n].freeze\n")))
+
+(push '("rb" . my-haystack-moc-ruby) haystack-moc-data-formatters)
+```
+
+`haystack-moc-quote-string` produces a double-quoted string literal with internal quotes escaped — useful whenever the output language uses `"string"` syntax.

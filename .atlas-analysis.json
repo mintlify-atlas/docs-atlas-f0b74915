@@ -1,0 +1,154 @@
+{
+  "projectType": "sdk-library",
+  "projectName": "Haystack",
+  "projectDescription": "A search-first knowledge management package for Emacs that uses ripgrep to build a progressive, branching filter tree over plain-text notes.",
+  "theme": "willow",
+  "primaryColor": "#C8913A",
+  "lightColor": "#F5E6C8",
+  "darkColor": "#7A4F1A",
+  "navigation": {
+    "tabs": [
+      {
+        "tab": "Documentation",
+        "groups": [
+          {
+            "group": "Getting Started",
+            "pages": [
+              "introduction",
+              "installation",
+              "quickstart"
+            ]
+          },
+          {
+            "group": "Core Concepts",
+            "pages": [
+              "concepts/mental-model",
+              "concepts/progressive-filtering",
+              "concepts/notes-and-frontmatter"
+            ]
+          },
+          {
+            "group": "Searching",
+            "pages": [
+              "search/root-search",
+              "search/query-syntax",
+              "search/date-range-search"
+            ]
+          },
+          {
+            "group": "Organization",
+            "pages": [
+              "organize/expansion-groups",
+              "organize/frecency",
+              "organize/composite-notes",
+              "organize/discoverability"
+            ]
+          },
+          {
+            "group": "Working with Results",
+            "pages": [
+              "results/buffer-navigation",
+              "results/view-modes",
+              "results/moc-generator",
+              "results/mentions"
+            ]
+          }
+        ]
+      },
+      {
+        "tab": "Reference",
+        "groups": [
+          {
+            "group": "Command Reference",
+            "pages": [
+              "reference/commands",
+              "reference/keybindings",
+              "reference/results-buffer-keys"
+            ]
+          },
+          {
+            "group": "Configuration",
+            "pages": [
+              "reference/configuration",
+              "reference/customization-hooks"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "keyFeatures": [
+    "Progressive filter tree — each search narrows results into child buffers that branch and coexist",
+    "Ripgrep-powered search across any plain-text file format",
+    "Boolean query syntax: AND (&), OR (|), NOT (!), and parenthesized grouping",
+    "Expansion groups for synonym-based vocabulary bridging",
+    "Frecency memory with pinned searches for quick replay of frequent chains",
+    "Composite notes — machine-generated excerpts committed to named files",
+    "Find mentions — backlink-like search without a link database",
+    "Date-range search using hs: timestamps with relative and keyword bounds",
+    "Discoverability analysis — term-tier visualization for vocabulary gaps",
+    "Three view modes: Full, Compact (pretty titles), Files (deduplicated)",
+    "grep-mode compatible — works with compile-goto-error and any grep tool",
+    "Demo mode — try on a bundled 110-note corpus without touching real notes"
+  ],
+  "publicApiSurface": [
+    "haystack-run-root-search",
+    "haystack-run-root-search-at-point",
+    "haystack-search-region",
+    "haystack-filter-further",
+    "haystack-filter-further-by-date",
+    "haystack-search-date-range",
+    "haystack-search-composites",
+    "haystack-new-note",
+    "haystack-new-note-with-moc",
+    "haystack-new-note-from-region",
+    "haystack-yank-moc",
+    "haystack-find-mentions",
+    "haystack-insert-mentions",
+    "haystack-mentions-yank-to-origin",
+    "haystack-frecent",
+    "haystack-frecent-all",
+    "haystack-describe-frecent",
+    "haystack-describe-discoverability",
+    "haystack-compose",
+    "haystack-associate",
+    "haystack-dissolve-group",
+    "haystack-rename-group-root",
+    "haystack-describe-expansion-groups",
+    "haystack-validate-groups",
+    "haystack-reload-expansion-groups",
+    "haystack-add-stop-word",
+    "haystack-remove-stop-word",
+    "haystack-describe-stop-words",
+    "haystack-insert-timestamp",
+    "haystack-insert-timestamp-now",
+    "haystack-regenerate-frontmatter",
+    "haystack-show-tree",
+    "haystack-demo",
+    "haystack-demo-stop",
+    "haystack-demo-seed-frecency",
+    "haystack-prefix-map",
+    "haystack-notes-directory",
+    "haystack-default-extension",
+    "haystack-context-width",
+    "haystack-file-glob",
+    "haystack-frontmatter-functions",
+    "haystack-moc-code-style",
+    "haystack-moc-data-formatters",
+    "haystack-frecency-save-interval",
+    "haystack-composite-max-lines",
+    "haystack-composite-all-matches",
+    "haystack-composite-protect",
+    "haystack-volume-gate-threshold",
+    "haystack-volume-gate-style",
+    "haystack-max-columns",
+    "haystack-inherit-view-mode",
+    "haystack-date-keywords",
+    "haystack-tree-depth-faces",
+    "haystack-discoverability-sparse-max",
+    "haystack-discoverability-ubiquitous-min",
+    "haystack-discoverability-split-compound-words",
+    "haystack-after-create-hook",
+    "haystack-save-mode"
+  ]
+}

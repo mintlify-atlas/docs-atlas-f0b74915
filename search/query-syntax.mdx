@@ -1,0 +1,106 @@
+---
+title: "Query syntax"
+description: "Boolean operators, prefix modifiers, and search expressions."
+---
+
+Every search prompt — root or filter — accepts the same query syntax. The filter prompt shows available prefixes as a reminder:
+
+```text
+[=]literal  [/]filename  [!]negate  [~]regex  [>]body  [<]frontmatter
+Filter:
+```
+
+## Input modifiers
+
+A prefix character typed before your term changes how ripgrep interprets the input.
+
+| Prefix | Meaning | Example |
+|--------|---------|---------|
+| _(none)_ | Case-insensitive literal (or synonym-expanded if an expansion group exists) | `rust` |
+| `=` | Exact literal — suppresses expansion group expansion | `=async` |
+| `/` | Filename filter — match path relative to notes directory | `/cargo` |
+| `~` | Raw regex — passed directly to ripgrep | `~foo\|bar` |
+| `!` | Negate — exclude files containing this term | `!async` |
+| `>` | Body only — match after the frontmatter sentinel | `>rust` |
+| `<` | Frontmatter only — match before the sentinel | `<title` |
+
+The `/` prefix matches the **full path relative to the notes directory**, so `/sicp` matches both `sicp-notes.org` and `sicp-org/README.org`.
+
+### Modifier composition
+
+Modifiers can be combined:
+
+| Input | Effect |
+|-------|--------|
+| `!/pattern` | Negate a filename filter |
+| `!~pattern` | Negate a regex |
+| `!>term` | Exclude files containing the term in the body |
+| `>=term` | Literal body-only search |
+
+## AND queries
+
+Separate terms with ` & ` (spaces on both sides are required) to find files containing all of them:
+
+```text
+rust & async
+rust & async & tokio
+```
+
+Haystack performs a file-level intersection — only files matching every token appear in results — and then shows content matches for the first term. Prefix modifiers work per token.
+
+<Note>
+The `!` prefix is not supported inside `&` queries. Use `filter-further` after the root search to add negation.
+</Note>
+
+## OR queries
+
+Separate terms with ` | ` to match any of them:
+
+```text
+rust | python
+rust | python | go
+```
+
+Haystack builds a single regex alternation and issues one `rg` call. Files matching any branch appear in results. Prefix modifiers work per branch.
+
+## Grouped queries
+
+Parentheses override default precedence (`!` > `&` > `|`):
+
+```text
+(rust | python) & async
+(emacs | lisp) & !(rust | python)
+(A & B) | (C & D)
+```
+
+The parser builds a query tree and reduces it to file-set operations: AND = intersection, OR = union, NOT = complement. Prefix modifiers work per term inside groups.
+
+## Stop words
+
+Common words ("the", "and", "with", etc.) are blocked to prevent overly broad searches. When you enter a stop word, Haystack prompts:
+
+```text
+Haystack: 'the' is a stop word.  [s]earch anyway  [r]emove from list  [q]uit:
+```
+
+| Key | Action |
+|-----|--------|
+| `s` | Search literally, bypassing expansion groups |
+| `r` | Remove the word from the stop list permanently, then search |
+| `q` | Cancel |
+
+<Note>
+Multi-word terms and `=`-prefixed inputs are never blocked by the stop word list.
+</Note>
+
+### Managing stop words
+
+| Command | Description |
+|---------|-------------|
+| `haystack-add-stop-word` | Add a word to the stop list |
+| `haystack-remove-stop-word` | Remove a word from the stop list |
+| `haystack-describe-stop-words` | Browse the full stop word list |
+| `haystack-reload-stop-words` | Reload stop words from disk (after editing the file by hand) |
+| `haystack-reset-stop-words-to-defaults` | Reset the list to the built-in 182-word defaults |
+
+The list is seeded from the NLTK English stop words corpus (182 words) on first use and stored in `.haystack-stop-words.el` in your notes directory.

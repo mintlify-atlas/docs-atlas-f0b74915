@@ -1,0 +1,59 @@
+---
+title: "Keybindings"
+description: "Default keybindings for Haystack commands"
+---
+
+## Prefix map
+
+Haystack ships a `haystack-prefix-map` that groups all global commands under a single prefix key. The map is **unbound by default** — `C-c <letter>` bindings are reserved for users by Emacs convention, so Haystack does not claim one automatically.
+
+Bind the prefix map in your init file before using any `C-c h …` shortcuts:
+
+```elisp
+(global-set-key (kbd "C-c h") haystack-prefix-map)
+```
+
+The examples below assume this binding. If you use a different prefix, substitute it throughout.
+
+## Global bindings
+
+These bindings are active everywhere once the prefix map is bound.
+
+| Key | Command |
+|-----|---------|
+| `C-c h s` | `haystack-run-root-search` |
+| `C-c h .` | `haystack-run-root-search-at-point` |
+| `C-c h n` | `haystack-new-note` |
+| `C-c h N` | `haystack-new-note-with-moc` |
+| `C-c h x` | `haystack-new-note-from-region` |
+| `C-c h r` | `haystack-search-region` |
+| `C-c h f` | `haystack-frecent` |
+| `C-c h F` | `haystack-frecent-all` |
+| `C-c h y` | `haystack-yank-moc` |
+| `C-c h t` | `haystack-show-tree` |
+| `C-c h w` | `haystack-compose` |
+| `C-c h C` | `haystack-search-composites` |
+| `C-c h d` | `haystack-describe-discoverability` |
+| `C-c h m` | `haystack-find-mentions` |
+| `C-c h M` | `haystack-insert-mentions` |
+| `C-c h R` | `haystack-search-date-range` |
+| `C-c h i` | `haystack-insert-timestamp` |
+| `C-c h I` | `haystack-insert-timestamp-now` |
+| `C-c h D` | `haystack-demo` |
+
+## Results buffer keys
+
+See [Results buffer keys](/reference/results-buffer-keys) for the full set of bindings active inside Haystack results buffers, the tree view, the frecent diagnostic buffer, the discoverability buffer, and the compose staging buffer.
+
+## Customizing bindings
+
+You can rebind or extend any key in `haystack-prefix-map` or `haystack-results-mode-map` in your init file. For example, to rebind `f` in results buffers if you rely on `follow-mode`:
+
+```elisp
+(define-key haystack-results-mode-map (kbd "f") #'follow-mode)
+(define-key haystack-results-mode-map (kbd "F") #'haystack-filter-further)
+```
+
+<Note>
+  `f` is bound to `haystack-filter-further` in results buffers, which shadows `follow-mode`. Rebind as shown above if you need `follow-mode` in these buffers.
+</Note>

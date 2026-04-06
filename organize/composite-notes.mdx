@@ -1,0 +1,53 @@
+---
+title: "Composite notes"
+description: "Machine-generated documents that commit a search chain's results to a named file"
+---
+
+A composite note is a named, replayable snapshot of a search chain. It concatenates excerpts from every file in a results buffer into a single document — think of it as a "git commit for retrieval." The chain `rust > bevy > ecs` becomes `@comp__rust__bevy__ecs.org`, a machine-generated file you can read, annotate, or share.
+
+A composite captures *what your results say* (excerpted content). A MOC captures *where they are* (links to files). They complement each other.
+
+## Creating a composite
+
+From any results buffer, press `C-c C-c` (or `M-x haystack-compose`) to open a staging buffer. Each source file appears as an org heading with a link and up to `haystack-composite-max-lines` lines of content windowed around the first match.
+
+From the staging buffer:
+
+- **`C-c C-c`** — write the composite to `@comp__CHAIN.org` in your notes directory. If you've modified the staging buffer, Haystack also prompts you to save the full buffer as a new note.
+- **`C-c C-k`** — discard without saving.
+
+## Composite filenames
+
+Composites are named by a canonical slug derived from the search chain:
+
+```
+@comp__rust__async.org
+@comp__programming__bevy__ecs.org
+```
+
+The `@` prefix keeps them out of normal searches by default. They are plain text files in your notes directory — no special treatment required.
+
+When a composite exists for the current search chain, a `[composite: @comp__CHAIN.org]` link appears in the results buffer header. Pressing `RET` on it opens the file.
+
+## Composite filter
+
+By default composites are excluded from all searches. To include them:
+
+| Command | Effect |
+|---------|--------|
+| `C-u haystack-run-root-search` | Include composites in results |
+| `haystack-search-composites` (`C-c h C`) | Search only composite files |
+
+Child buffers inherit the composite filter from their parent.
+
+## Customization
+
+| Variable | Default | Description |
+|----------|---------|-------------|
+| `haystack-composite-max-lines` | `300` | Max lines of content per source file. `nil` = no limit. |
+| `haystack-composite-all-matches` | `nil` | When non-nil, one section per match line rather than per file. |
+| `haystack-composite-protect` | `t` | Intercept manual saves in composite buffers and redirect to `haystack-new-note`. |
+
+<Tip>
+`haystack-composite-protect` is on by default to prevent you from accidentally overwriting a machine-generated file with hand-edited content. When you save a modified staging buffer, Haystack redirects the save to a new note so the original composite stays intact.
+</Tip>

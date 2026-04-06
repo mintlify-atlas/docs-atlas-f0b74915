@@ -1,0 +1,66 @@
+---
+title: "Introduction"
+description: "Haystack is a search-first knowledge management package for Emacs. Find any note by searching for what you remember — no categories, tags, or upfront organisation required."
+---
+
+Haystack drives [ripgrep](https://github.com/BurntSushi/ripgrep) against your notes directory and presents results in a navigable Emacs buffer. From there you narrow further — each refinement scopes its search to the files already in view and opens a child buffer, building a branching filter tree you can traverse, compare, and backtrack through freely.
+
+## The core premise
+
+Notes are plain text files on disk. Finding them is a matter of searching that disk efficiently.
+
+Most knowledge management tools ask you to solve retrieval *before* it happens: build a link graph, maintain a tag taxonomy, file things in the right folder. The cost is paid at capture time, and if you don't pay it, retrieval fails.
+
+Haystack asks you to solve it *when* it happens: search for what you remember, narrow from there.
+
+```
+Search: "rust"        → 40 notes
+├── Filter: "bevy"    →  8 notes
+│   └── Filter: "ecs" →  3 notes  ← the note you wanted
+└── Filter: "wasm"    → 12 notes
+```
+
+Every intermediate result is preserved. You can go back to the "rust" pile and pull a different subset — say, everything mentioning "wasm" — at any time. This is the progressive filter tree.
+
+<Note>
+Results buffers are standard `grep-mode` buffers. If you know how to use `*grep*`, you already know how to navigate Haystack results. Any tool that speaks grep format — `compile-goto-error`, `next-error`, and so on — works out of the box.
+</Note>
+
+## Requirements
+
+- **Emacs 28.1 or later**
+- **[ripgrep](https://github.com/BurntSushi/ripgrep) (`rg`) on your `PATH`** — Haystack's query engine
+- **Linux, macOS, or WSL** — the Unix toolchain (`xargs`, shell process substitution) is required
+
+<Warning>
+Native Windows is not supported. Use WSL if you are on a Windows machine.
+</Warning>
+
+## What Haystack is not
+
+Haystack makes hard tradeoffs. These are deliberate, not oversights.
+
+**No link graph.** There are no backlinks, no graph views, no automatic discovery of connections you didn't know existed. If a note doesn't contain the words you search for, it doesn't appear. Surprise connections are what link-based tools like Org-roam and Obsidian are for. Haystack is not competing with them — it is rejecting their premise.
+
+**No database.** No SQLite, no indexing service, no background process. The filesystem is the database and ripgrep is the query engine. If that stops scaling for your corpus, Haystack has no fallback.
+
+**No sync.** Your notes are files. Move them with Git, rsync, Syncthing, or Dropbox — whatever you already use. Haystack does not know or care how they got there.
+
+**No mobile or web app.** Haystack is an Emacs package that leans hard on Emacs infrastructure — buffers, hooks, `completing-read`, `grep-mode`. If you need your PKM on your phone, this isn't it.
+
+**No fuzzy or semantic matching.** There is no fuzzy matching and no AI-powered "did you mean." Synonym expansion bridges vocabulary gaps you've explicitly declared — nothing more. If you search for "dog" and your note says "canine," you get nothing unless you've told the system those words are synonyms.
+
+<Note>
+Haystack coexists at zero cost with Org-roam, Denote, and similar tools. Point `haystack-notes-directory` at your existing notes directory. The only files Haystack creates are three dotfiles and optional composite notes — the packages never interact.
+</Note>
+
+## Ready to get started?
+
+<CardGroup cols={2}>
+  <Card title="Installation" icon="download" href="/installation">
+    Add Haystack to your Emacs configuration in two steps.
+  </Card>
+  <Card title="Quickstart" icon="play" href="/quickstart">
+    Run your first search and filter in under five minutes.
+  </Card>
+</CardGroup>

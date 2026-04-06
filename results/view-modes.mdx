@@ -1,0 +1,40 @@
+---
+title: "View modes"
+description: "Three ways to display results — Full, Compact, and Files."
+---
+
+Results buffers support three view modes. Press `v` to cycle through them or use the direct-jump keys.
+
+## Modes
+
+**Full** (default) — standard grep-format output with file paths, line numbers, and content. This is the mode results buffers open in.
+
+**Compact** — file paths are replaced with human-readable titles via overlays. Line numbers and content remain visible. Useful when long paths clutter the display.
+
+**Files** — one line per unique file, with no line numbers or content. A quick way to see which files matched without reading through every match line. `n`/`p` navigation automatically skips hidden lines in this mode.
+
+## Behavior
+
+View mode is buffer-local. It does not affect the underlying buffer text — it applies overlays or hides lines without modifying the data.
+
+All operations work identically in any view mode: filter-further, MOC copy, compose, and navigation all behave the same regardless of which mode is active.
+
+## Direct-jump keys
+
+| Key | Command | Mode |
+|-----|---------|------|
+| `1` | `haystack-view-full` | Full |
+| `2` | `haystack-view-compact` | Compact |
+| `3` | `haystack-view-files` | Files |
+
+These commands are also available for direct keybinding outside of results buffers.
+
+## Inheriting view mode in child buffers
+
+By default, child buffers (opened via filter-further) always start in Full mode regardless of the parent's current mode.
+
+Set `haystack-inherit-view-mode` to `t` to have child buffers inherit the parent's view mode instead:
+
+```elisp
+(setq haystack-inherit-view-mode t)
+```

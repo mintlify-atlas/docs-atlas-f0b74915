@@ -1,0 +1,86 @@
+---
+title: "Mental model"
+description: The core idea behind Haystack's search-first approach to knowledge management
+---
+
+Most PKM tools ask you to solve the retrieval problem *before* it happens: build a link graph, maintain a tagging taxonomy, file things in the right folder. The cost is paid at capture time, and if you don't pay it, retrieval fails.
+
+Haystack asks you to solve it *when* it happens: search for what you remember, then narrow from there.
+
+## The filing cabinet analogy
+
+Think of your notes directory as a physical filing cabinet with no folders — just a pile of papers. You need to find something. Your strategy:
+
+1. Pull everything that mentions "Rust." You get a pile of 40 pages.
+2. From that pile, pull everything that also mentions "Bevy." Now you're down to 8.
+3. From those 8, pull everything that also mentions "ECS." Three pages. One of them is the note you wanted.
+
+That's the entire workflow. Haystack runs this against your filesystem using [ripgrep](https://github.com/BurntSushi/ripgrep), and each step — each pile — is a real Emacs buffer you can read, search inside, branch from, or return to later.
+
+<Note>
+Every intermediate pile is preserved. Step 2 didn't destroy your Rust pile. You can go back to it and pull a different subset — everything mentioning "wasm" instead of "Bevy." Both branches coexist.
+</Note>
+
+This is the progressive filter tree:
+
+```
+Search: "rust"         → 40 notes
+├── Filter: "bevy"     →  8 notes
+│   └── Filter: "ecs"  →  3 notes
+└── Filter: "wasm"     → 12 notes
+```
+
+## Who Haystack is for
+
+<CardGroup cols={2}>
+  <Card title="Pilers" icon="layer-group">
+    You capture notes quickly and find them by searching. You think "I'll recognize it when I find it" rather than "I need to file this correctly so I can navigate to it later."
+  </Card>
+  <Card title="Not filers" icon="folder-open">
+    If you maintain a careful link graph, enjoy tending a tag taxonomy, or want your PKM to surface connections you didn't know existed — you want Obsidian, Org-roam, or Logseq.
+  </Card>
+</CardGroup>
+
+## The vocabulary burden
+
+Every approach has a cost. This is Haystack's: **your notes must contain the words you'll search for later.**
+
+A note titled "Bevy ECS Patterns" that only uses Bevy-specific jargon is invisible to a search for "Entity Component System." You need to write a few extra terms — a vocabulary section, some loose tags, broader category words — so that search can reach the note from multiple angles.
+
+<Warning>
+If you write a note about Bevy ECS patterns but never mention "Entity Component System," that note is invisible to broader searches. Haystack provides diagnostic tools (`haystack-describe-discoverability`) to surface these gaps, but filling them is your responsibility. This cost is permanent and by design.
+</Warning>
+
+Haystack provides `haystack-describe-discoverability` (`C-c h d`) to help: it tokenizes the current note and reports how many other notes each term appears in, sorting words into four tiers — **Isolated**, **Sparse**, **Connected**, and **Ubiquitous**.
+
+## Haystack vs. link-based tools
+
+The fundamental difference is *when* structure is built.
+
+<AccordionGroup>
+  <Accordion title="Link-based tools (Org-roam, Obsidian, Logseq)">
+    Structure is built at **capture time**. You create links, assign tags, and organize notes into a graph as you write. Retrieval follows the structure you built. The benefit: surprise connections, graph views, backlinks. The cost: maintenance overhead — links rot, tags sprawl, the graph needs pruning.
+  </Accordion>
+  <Accordion title="Haystack">
+    Structure is built at **retrieval time**. You drop notes anywhere and find them later by searching. Retrieval patterns become structure: frecency surfaces your real access paths, and composites let you commit a search chain to a named note. Structure emerges from what you actually look for. The cost: the vocabulary burden.
+  </Accordion>
+</AccordionGroup>
+
+Haystack is not competing with link-based tools — it is rejecting their premise. The two can coexist: point `haystack-notes-directory` at your existing notes directory and Haystack searches it without interfering with Org-roam, Denote, or any other tool.
+
+## Design principles
+
+<CardGroup cols={2}>
+  <Card title="No cognitive overhead" icon="brain">
+    The friction that kills note-taking habits is rarely the writing — it is the pressure to file things correctly before you can write them. Drop notes anywhere and find them later.
+  </Card>
+  <Card title="Plain text" icon="file-lines">
+    Notes are ordinary files. No Haystack-specific encoding, no database entry. Readable by every other tool, yours to keep regardless of whether this package exists.
+  </Card>
+  <Card title="Composability" icon="puzzle-piece">
+    Haystack is a thin layer over ripgrep and standard Emacs buffers. Results buffers are `grep-mode` compatible — anything that speaks grep works out of the box.
+  </Card>
+  <Card title="Emergent structure" icon="diagram-project">
+    Structure comes from retrieval patterns you develop through use, not from a filing system you planned upfront. Frecency surfaces your real access paths; composites commit search chains to named notes.
+  </Card>
+</CardGroup>

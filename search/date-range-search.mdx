@@ -1,0 +1,64 @@
+---
+title: "Date-range search"
+description: "Searching notes by hs: timestamp using date ranges."
+---
+
+`haystack-search-date-range` (`C-c h R`) finds notes that contain an `hs:` Haystack timestamp within a date range you specify.
+
+## Inserting timestamps
+
+Two commands insert `hs:` timestamps into the note you are writing:
+
+| Command | Key | Description |
+|---------|-----|-------------|
+| `haystack-insert-timestamp` | `C-c h i` | Prompt for a date string; insert at the given precision |
+| `haystack-insert-timestamp-now` | `C-c h I` | Insert the current date and time as an `hs:` stamp |
+
+Both commands accept `C-u` to produce an **inactive** stamp (square brackets) that does not appear in org-agenda.
+
+```text
+hs: <2025-06-15 Sun 14:30>   — active, full timestamp
+hs: [2025-06-15 Sun]         — inactive, date-only
+```
+
+## Date input formats
+
+`haystack-search-date-range` prompts for a start bound and an end bound. Each accepts any of the following:
+
+| Input | Meaning |
+|-------|---------|
+| `2025` | The entire year 2025 |
+| `2025-06` | June 2025 |
+| `2025-06-15` | A single day |
+| `2025-06-15 14:30` | An exact minute |
+| `-7d` | 7 days ago |
+| `-2w` | 2 weeks ago |
+| `-3m` | 3 months ago |
+| `-1y` | 1 year ago |
+| `today` | Today (fills both bounds) |
+| `yesterday` | Yesterday (fills both bounds) |
+| `this-week` | Monday through Sunday of the current week |
+| `last-week` | Monday through Sunday of the previous week |
+| `this-month` | First through last day of the current month |
+| `last-month` | First through last day of the previous month |
+| _(blank)_ | Open — no lower or upper limit |
+
+<Note>
+Keywords that return a range (`today`, `yesterday`, `this-week`, `last-week`, `this-month`, `last-month`) fill both the start and end bounds automatically — no second prompt is shown.
+</Note>
+
+### Custom keywords
+
+Add your own range keywords via the `haystack-date-keywords` defcustom. Each entry maps a keyword string to a resolver function that returns a `(start . end)` cons cell.
+
+## Results and further filtering
+
+Results appear in a grep-mode buffer. `haystack-filter-further` works normally — you can narrow a date-range result set by keyword exactly as you would any other search.
+
+<Info>
+Date-range filtering is **line-level**, unlike regular keyword filters which are file-level. Only lines containing a matching `hs:` timestamp are kept in the results buffer.
+</Info>
+
+## Frecency integration
+
+Date-range searches are tracked by frecency and can be replayed from `haystack-frecent` (`C-c h f`) like any other search.

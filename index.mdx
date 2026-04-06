@@ -1,97 +1,68 @@
 ---
-title: "Introduction"
-description: "Welcome to the new home for your documentation"
+title: "Haystack"
+description: "A search-first knowledge management package for Emacs. Find any note in seconds with progressive, ripgrep-powered filtering — no categories, no tags, no upfront organisation required."
 ---
 
-## Setting up
+Haystack turns your notes directory into a navigable search space. Type a term, get results, narrow from there. Each filter opens a new buffer scoped to the files already in view, building a branching tree you can explore, backtrack, and compare — all without re-running searches from scratch.
 
-Get your documentation site up and running in minutes.
-
-<Card
-  title="Start here"
-  icon="rocket"
-  href="/quickstart"
-  horizontal
->
-  Follow our three step quickstart guide.
-</Card>
-
-## Make it yours
-
-Design a docs site that looks great and empowers your users.
-
-<Columns cols={2}>
-  <Card
-    title="Edit locally"
-    icon="pen-to-square"
-    href="/development"
-  >
-    Edit your docs locally and preview them in real time.
+<CardGroup cols={2}>
+  <Card title="Get started" icon="rocket" href="/introduction">
+    Learn what Haystack is and whether it fits your workflow.
   </Card>
-  <Card
-    title="Customize your site"
-    icon="palette"
-    href="/essentials/settings"
-  >
-    Customize the design and colors of your site to match your brand.
+  <Card title="Installation" icon="download" href="/installation">
+    Add Haystack to your Emacs configuration in two steps.
   </Card>
-    <Card
-    title="Set up navigation"
-    icon="map"
-    href="/essentials/navigation"
-  >
-    Organize your docs to help users find what they need and succeed with your product.
+  <Card title="Quickstart" icon="play" href="/quickstart">
+    Run your first search and filter in under five minutes.
   </Card>
-  <Card
-    title="API documentation"
-    icon="terminal"
-    href="/api-reference/introduction"
-  >
-    Auto-generate API documentation from OpenAPI specifications.
+  <Card title="Mental model" icon="brain" href="/concepts/mental-model">
+    Understand the core idea before diving into commands.
   </Card>
-</Columns>
+</CardGroup>
 
-## Create beautiful pages
+## How it works
 
-Everything you need to create world-class documentation.
+Haystack drives [ripgrep](https://github.com/BurntSushi/ripgrep) against your notes directory and presents results as standard `grep-mode` buffers. From any results buffer you can narrow further — each refinement scopes its search to the files already in view, opening a child buffer that branches off the parent.
 
-<Columns cols={2}>
-  <Card
-    title="Write with MDX"
-    icon="pen-fancy"
-    href="/essentials/markdown"
-  >
-    Use MDX to style your docs pages.
-  </Card>
-  <Card
-    title="Code samples"
-    icon="code"
-    href="/essentials/code"
-  >
-    Add sample code to demonstrate how to use your product.
-  </Card>
-  <Card
-    title="Images"
-    icon="image"
-    href="/essentials/images"
-  >
-    Display images and other media.
-  </Card>
-  <Card
-    title="Reusable snippets"
-    icon="recycle"
-    href="/essentials/reusable-snippets"
-  >
-    Write once and reuse across your docs.
-  </Card>
-</Columns>
+```
+Search: "rust"        → 40 notes
+├── Filter: "bevy"    →  8 notes
+│   └── Filter: "ecs" →  3 notes  ← the note you wanted
+└── Filter: "wasm"    → 12 notes
+```
 
-## Need inspiration?
+Every intermediate result is preserved. You can go back to the "rust" pile and pull a different subset at any time.
 
-<Card
-  title="See complete examples"
-  icon="stars"
-  href="https://mintlify.com/customers"
->
-  Browse our showcase of exceptional documentation sites.
-</Card>
+## Key features
+
+<CardGroup cols={2}>
+  <Card title="Progressive filtering" icon="filter" href="/concepts/progressive-filtering">
+    Build a branching filter tree — each step narrows a parent buffer into a child. Backtrack and branch freely.
+  </Card>
+  <Card title="Boolean query syntax" icon="code" href="/search/query-syntax">
+    Combine terms with `&` (AND), `|` (OR), `!` (NOT), and parentheses for complex queries.
+  </Card>
+  <Card title="Expansion groups" icon="arrows-merge" href="/organize/expansion-groups">
+    Bridge vocabulary gaps by linking synonyms. Search "programming" and find notes that say "coding" too.
+  </Card>
+  <Card title="Frecency memory" icon="clock-rotate-left" href="/organize/frecency">
+    Haystack learns your most-used search paths and surfaces them first. Pin searches that should always be available.
+  </Card>
+  <Card title="Composite notes" icon="file-lines" href="/organize/composite-notes">
+    Commit a search chain to a named file — a machine-generated document that concatenates excerpts from results.
+  </Card>
+  <Card title="Discoverability analysis" icon="magnifying-glass-chart" href="/organize/discoverability">
+    Identify vocabulary gaps in your notes. See which terms are isolated, sparse, connected, or ubiquitous.
+  </Card>
+</CardGroup>
+
+## Explore the reference
+
+<CardGroup cols={2}>
+  <Card title="Command reference" icon="terminal" href="/reference/commands">
+    Every interactive command with descriptions and default keybindings.
+  </Card>
+  <Card title="Configuration" icon="sliders" href="/reference/configuration">
+    All defcustom variables with types, defaults, and usage guidance.
+  </Card>
+</CardGroup>

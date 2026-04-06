@@ -1,0 +1,70 @@
+---
+title: "Frecency"
+description: "How Haystack learns your most-used search paths"
+---
+
+Haystack records every root search and filter step and scores them by frecency:
+
+```
+visit_count / max(days_since_last_access, 1)
+```
+
+Searches you run often and recently score highest. Searches you haven't touched in a week decay faster than ones you ran this morning.
+
+## Jumping to a frecent search
+
+`haystack-frecent` (`C-c h f`) presents recorded search chains via `completing-read`, sorted by score. Scores are shown as completion annotations. Vertico and Orderless work out of the box.
+
+By default only **leaf** entries are shown — chains that are not merely an intermediate step toward a more-visited deeper search. Use `C-u haystack-frecent` or `C-c h F` (`haystack-frecent-all`) to show all recorded chains instead.
+
+Selecting an entry replays the full chain internally and surfaces only the final result buffer. The intermediate steps are never shown, and the replayed buffer stands alone in the tree with no parent.
+
+## Pinned searches
+
+Frecency surfaces what you use most, but it can't express "I always want this search available." Pinning fills that gap:
+
+- **`P`** in a results buffer pins or unpins the current search chain. If the chain doesn't exist in frecency data yet, it is created with zero visits.
+- **`p`** in the frecent diagnostic buffer toggles pin at point.
+
+Pinned entries always appear in `haystack-frecent` completing-read (annotated with `*`), bypass leaf filtering, and sort before non-pinned entries.
+
+## Inspecting frecency
+
+`haystack-describe-frecent` opens a diagnostic buffer showing all recorded entries with their score, visit count, and days since last access:
+
+```
+;;;;  Haystack — frecent searches  [sort: score  view: leaf  |  ?=help]
+;;;;------------------------------------------------------------
+
+   score     visits  days    chain
+   --------  ------  ------  ----
+  *    8.00       8     1.0  rust > async
+       3.00       9     3.0  python > django
+       1.00       1     1.0  lua
+```
+
+Entries marked with `*` are pinned — they always appear in `haystack-frecent` and bypass leaf filtering regardless of score.
+
+### Keys in the frecent buffer
+
+| Key | Action |
+|-----|--------|
+| `s` | Cycle sort order (score → frequency → recency → score) |
+| `t` | Sort by score |
+| `f` | Sort by frequency (visit count) |
+| `r` | Sort by recency (last accessed) |
+| `v` | Toggle between all entries and leaf-only view |
+| `p` | Toggle pin at point |
+| `k` | Kill the entry at point (with confirmation) |
+| `K` | Kill all entries in the active region |
+| `?` | Show help |
+
+## Persistence
+
+Frecency data is written to `.haystack-frecency.el` in your notes directory. By default it is flushed after 60 seconds of idle time and always on Emacs shutdown.
+
+Set `haystack-frecency-save-interval` to `nil` to write immediately on every buffer visit instead.
+
+<Note>
+Date-range searches are tracked by frecency and can be replayed from `haystack-frecent` like any other search chain.
+</Note>

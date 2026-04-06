@@ -1,80 +1,108 @@
 ---
 title: "Quickstart"
-description: "Start building awesome documentation in minutes"
+description: "Get from zero to your first search in five minutes."
 ---
 
-## Get started in three steps
+This guide assumes you have [installed and configured Haystack](/installation). If you haven't done that yet, start there.
 
-Get your documentation site running locally and make your first customization.
+<Tip>
+Want to try Haystack without touching your own notes? Run `M-x haystack-demo` to load a bundled corpus of 110 notes. Everything in this guide works identically in demo mode.
+</Tip>
 
-### Step 1: Set up your local environment
+<Steps>
+  <Step title="Run your first search">
+    Press `C-c h s` (or `M-x haystack-run-root-search`) and type a term — for example, `rust`.
 
-<AccordionGroup>
-  <Accordion icon="copy" title="Clone your docs locally">
-    During the onboarding process, you created a GitHub repository with your docs content if you didn't already have one. You can find a link to this repository in your [dashboard](https://dashboard.mintlify.com).
-    
-    To clone the repository locally so that you can make and preview changes to your docs, follow the [Cloning a repository](https://docs.github.com/en/repositories/creating-and-managing-repositories/cloning-a-repository) guide in the GitHub docs.
-  </Accordion>
-  <Accordion icon="rectangle-terminal" title="Start the preview server">
-    1. Install the Mintlify CLI: `npm i -g mint`
-    2. Navigate to your docs directory and run: `mint dev`
-    3. Open `http://localhost:3000` to see your docs live!
-    
-    <Tip>Your preview updates automatically as you edit files.</Tip>
-  </Accordion>
-</AccordionGroup>
+    Haystack runs ripgrep across your entire notes directory and opens a results buffer:
 
-### Step 2: Deploy your changes
+    ```
+    ;;;;------------------------------------------------------------
+    ;;;;  Haystack
+    ;;;;  root=rust
+    ;;;;  42 files  ·  187 matches
+    ;;;;  [root]  [up]  [down]  [tree]
+    ;;;;------------------------------------------------------------
+    ```
 
-<AccordionGroup>
-  <Accordion icon="github" title="Install our GitHub app">
-    Install the Mintlify GitHub app from your [dashboard](https://dashboard.mintlify.com/settings/organization/github-app).
-    
-    Our GitHub app automatically deploys your changes to your docs site, so you don't need to manage deployments yourself.
-</Accordion>
-<Accordion icon="palette" title="Update your site name and colors">
-    For a first change, let's update the name and colors of your docs site.
+    The buffer is a standard `grep-mode` buffer — file paths, line numbers, and matching content, ready to navigate.
+  </Step>
+  <Step title="Filter further">
+    42 files is too many. Press `f` in the results buffer and type another term — for example, `bevy`.
 
-    1. Open `docs.json` in your editor.
-    2. Change the `"name"` field to your project name.
-    3. Update the `"colors"` to match your brand.
-    4. Save and see your changes instantly at `http://localhost:3000`.
+    A new child buffer opens showing only the files from the previous results that *also* contain "bevy". The original "rust" buffer is still there, untouched.
 
-    <Tip>Try changing the primary color to see an immediate difference!</Tip>
-  </Accordion>
-</AccordionGroup>
+    ```
+    *haystack:1:rust*          ← original results (42 files)
+      *haystack:2:rust:bevy*   ← filtered results (8 files)
+    ```
 
-### Step 3: Go live
+    You can keep narrowing. Press `f` again from the child buffer to add another filter.
+  </Step>
+  <Step title="Navigate results">
+    Inside any results buffer:
 
-<Accordion icon="rocket" title="Publish your docs">
-  1. Commit and push your changes.
-  2. Your docs will update and be live in moments!
-</Accordion>
+    - Press `n` to move to the next match and preview the file in another window.
+    - Press `p` to move to the previous match.
+    - Press `RET` to visit the file at point.
+
+    Use `u` to go up to the parent buffer and `d` to go back down to a child.
+  </Step>
+  <Step title="Try an AND query">
+    From the search prompt, you can find notes containing multiple terms at once using ` & ` (spaces required):
+
+    ```
+    rust & async
+    ```
+
+    Haystack runs a file-level intersection — only notes containing *both* terms appear. This is useful when a single term returns too many results to filter comfortably.
+  </Step>
+  <Step title="Try demo mode">
+    Run `M-x haystack-demo` to explore a bundled set of 110 notes without touching your own files.
+
+    Once in demo mode, try these searches to get a feel for the filter tree:
+
+    - `emacs` → filter with `lisp` → filter with `macro`
+    - `/orphan` (a filename filter — notes whose path contains "orphan")
+    - `rust & async`
+
+    Run `M-x haystack-demo-stop` when you're done. All demo buffers are killed and your previous configuration is restored.
+  </Step>
+</Steps>
+
+## Quick reference
+
+| Key | Command | Description |
+|-----|---------|-------------|
+| `C-c h s` | `haystack-run-root-search` | Search your entire notes directory |
+| `C-c h .` | `haystack-run-root-search-at-point` | Search the word under the cursor |
+| `C-c h n` | `haystack-new-note` | Create a new timestamped note |
+| `C-c h f` | `haystack-frecent` | Jump to a recently used search |
+| `C-c h t` | `haystack-show-tree` | Show the buffer tree |
+| `f` | `haystack-filter-further` | Narrow results (inside a results buffer) |
+| `n` / `p` | — | Next / previous match with preview |
+| `RET` | — | Visit file at point |
+| `u` / `d` | — | Go up / down in the filter tree |
+| `?` | — | Show help inside a results buffer |
+
+<Note>
+The prefix map binding (`C-c h`) is what you set in your configuration. If you bound it to a different key, substitute accordingly.
+</Note>
 
 ## Next steps
 
-Now that you have your docs running, explore these key features:
+Now that you've run your first search, read the [mental model](/concepts/mental-model) to understand the ideas behind progressive filtering — it makes the rest of the documentation much easier to follow.
 
 <CardGroup cols={2}>
-
-<Card title="Write Content" icon="pen-to-square" href="/essentials/markdown">
-  Learn MDX syntax and start writing your documentation.
-</Card>
-
-<Card title="Customize style" icon="palette" href="/essentials/settings">
-  Make your docs match your brand perfectly.
-</Card>
-
-<Card title="Add code examples" icon="square-code" href="/essentials/code">
-  Include syntax-highlighted code blocks.
-</Card>
-
-<Card title="API documentation" icon="code" href="/api-reference/introduction">
-  Auto-generate API docs from OpenAPI specs.
-</Card>
-
+  <Card title="Mental model" icon="brain" href="/concepts/mental-model">
+    Understand the core ideas behind Haystack's search-first approach.
+  </Card>
+  <Card title="Query syntax" icon="code" href="/search/query-syntax">
+    AND, OR, NOT, filename filters, regex, and input modifiers.
+  </Card>
+  <Card title="Expansion groups" icon="arrows-merge" href="/organize/expansion-groups">
+    Link synonyms so searching one term finds notes that use another.
+  </Card>
+  <Card title="Keybindings reference" icon="keyboard" href="/reference/keybindings">
+    The full list of commands and their default keys.
+  </Card>
 </CardGroup>
-
-<Note>
-  **Need help?** See our [full documentation](https://mintlify.com/docs) or join our [community](https://mintlify.com/community).
-</Note>

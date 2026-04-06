@@ -1,0 +1,45 @@
+---
+title: "Discoverability analysis"
+description: "Identify vocabulary gaps and over-used terms in your notes"
+---
+
+`haystack-describe-discoverability` (`C-c h d`, or `D` in a results buffer) analyzes how well-connected a note is to the rest of your corpus.
+
+It tokenizes the current buffer, strips stop words, then asks ripgrep how many other notes contain each term. Progress is shown in the echo area while the analysis runs. Results appear as an org-mode buffer with a PROPERTIES drawer per tier.
+
+## The four tiers
+
+| Tier | Files | Meaning |
+|------|-------|---------|
+| **Isolated** | 0 | The term appears only here — a potential orphan concept |
+| **Sparse** | 1–`sparse-max` | Niche or specific; still explorable |
+| **Connected** | `sparse-max+1` to `ubiquitous-min−1` | Well-integrated with the corpus |
+| **Ubiquitous** | ≥ `ubiquitous-min` | So common it may not be useful — consider adding to stop words |
+
+<Note>
+**Isolated** terms are your vocabulary gaps. If a term appears only in one note, searches from other notes will never surface it. Consider adding broader synonyms or an expansion group so the note is reachable from multiple angles.
+</Note>
+
+## Gate
+
+Discoverability analysis only works from file-backed buffers whose file is inside `haystack-notes-directory`. Running the command again on the same note refreshes the existing buffer rather than opening a second one.
+
+## Keys in the discoverability buffer
+
+| Key | Action |
+|-----|--------|
+| `RET` | Launch a Haystack search for the term at point |
+| `a` | Add the term at point to the stop word list |
+| `q` | Close the buffer |
+
+<Tip>
+Use `RET` on an Isolated term to confirm it truly has no matches elsewhere. If you find a note that should be connected, that's a signal to add vocabulary — either to the isolated note or to an expansion group.
+</Tip>
+
+## Customization
+
+| Variable | Default | Description |
+|----------|---------|-------------|
+| `haystack-discoverability-sparse-max` | `3` | Upper file-count boundary for the Sparse tier |
+| `haystack-discoverability-ubiquitous-min` | `500` | Lower file-count boundary for the Ubiquitous tier |
+| `haystack-discoverability-split-compound-words` | `nil` | When `t`, split on hyphens and underscores during tokenization |

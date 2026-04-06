@@ -1,0 +1,131 @@
+---
+title: "Notes and frontmatter"
+description: How Haystack creates and structures notes, and how the frontmatter sentinel enables scope filtering
+---
+
+Haystack can create timestamped notes with automatically generated frontmatter, but it searches *any* file in your notes directory regardless of format. Frontmatter is a convenience at creation time, not a requirement for search.
+
+## Note filename format
+
+Notes created by `haystack-new-note` (`C-c h n`) follow a timestamped slug format:
+
+```
+20250324143012-my-note.org
+```
+
+The prefix is a 14-digit timestamp (`YYYYMMDDHHmmss`) followed by a hyphen and the slug you provide. This ensures notes sort chronologically and have unique filenames without collisions.
+
+The default extension is controlled by `haystack-default-extension` (default: `"org"`). You can override this per note at creation time.
+
+## Supported file types
+
+Frontmatter is generated for the following extensions out of the box:
+
+`org`, `md`, `markdown`, `html`, `htm`, `js`, `mjs`, `ts`, `tsx`, `rs`, `go`, `c`, `h`, `css`, `lua`, `hs`, `sql`, `py`, `rb`, `sh`, `bash`, `el`, `lisp`, `cl`, `rkt`, `scm`, `ss`, `clj`, `cljs`, `cljc`, `fnl`, `fennel`, `ml`, `mli`
+
+To add support for additional types, extend `haystack-frontmatter-functions` — an alist mapping file extension strings to frontmatter generator functions.
+
+## Frontmatter by file type
+
+The structure of the frontmatter block depends on the file type.
+
+<AccordionGroup>
+  <Accordion title="Org mode (.org)">
+    ```org
+    #+TITLE: My Note
+    #+DATE: 2025-03-24
+    # %%% haystack-end-frontmatter %%%
+    ```
+  </Accordion>
+  <Accordion title="Markdown (.md)">
+    ```markdown
+    ---
+    title: My Note
+    date: 2025-03-24
+    ---
+    <!-- %%% haystack-end-frontmatter %%% -->
+    ```
+  </Accordion>
+  <Accordion title="Rust (.rs)">
+    ```rust
+    // title: My Note
+    // date: 2025-03-24
+    // %%% haystack-end-frontmatter %%%
+    ```
+  </Accordion>
+  <Accordion title="JavaScript / TypeScript (.js, .ts, .tsx)">
+    ```javascript
+    // title: My Note
+    // date: 2025-03-24
+    // %%% haystack-end-frontmatter %%%
+    ```
+  </Accordion>
+  <Accordion title="Python (.py)">
+    ```python
+    # title: My Note
+    # date: 2025-03-24
+    # %%% haystack-end-frontmatter %%%
+    ```
+  </Accordion>
+  <Accordion title="Lua (.lua)">
+    ```lua
+    -- title: My Note
+    -- date: 2025-03-24
+    -- %%% haystack-end-frontmatter %%%
+    ```
+  </Accordion>
+</AccordionGroup>
+
+The comment syntax varies by file type; the structure (title, date, sentinel) is consistent across all of them.
+
+## The frontmatter sentinel
+
+Every generated note ends its frontmatter block with:
+
+```
+%%% haystack-end-frontmatter %%%
+```
+
+Written in the file's native comment syntax, this sentinel marks the boundary between frontmatter and note content. It enables scope filtering: you can restrict a search to only the body of notes, or only their frontmatter.
+
+<Info>
+Files without a sentinel are treated as all-body. Haystack searches them identically to files with frontmatter — the sentinel is an optional convention, not a requirement.
+</Info>
+
+## Scope filtering
+
+The `>` and `<` prefixes in any search or filter prompt use the sentinel to restrict where the match must occur:
+
+| Prefix | Scope | Example |
+|--------|-------|---------|
+| `>` | Body only — after the sentinel | `>rust` |
+| `<` | Frontmatter only — at or before the sentinel | `<title` |
+
+This is useful when you want to distinguish between notes *about* a topic (where the term appears in the title or frontmatter) and notes that merely *mention* a topic in passing.
+
+## Regenerating frontmatter
+
+`haystack-regenerate-frontmatter` rebuilds the frontmatter block in an existing note. Everything after the sentinel is preserved exactly — only the frontmatter above it is replaced.
+
+<Tip>
+Use `haystack-regenerate-frontmatter` after renaming a note or changing its title, or when upgrading older notes to use a new frontmatter format.
+</Tip>
+
+## Key variables
+
+| Variable | Default | Description |
+|----------|---------|-------------|
+| `haystack-default-extension` | `"org"` | Default file extension for new notes |
+| `haystack-frontmatter-functions` | _(see source)_ | Alist of extension → frontmatter generator function |
+
+## What Haystack searches
+
+<Note>
+Haystack searches **any** file in your notes directory, including files created outside Haystack, files without frontmatter, and files in formats not listed above. Plain `.txt` files, notes imported from other tools, and hand-written files without a sentinel are all first-class citizens.
+</Note>
+
+The only optional conventions that unlock specific features are:
+
+- The `%%% haystack-end-frontmatter %%%` sentinel — enables `>` and `<` scope filtering
+- `hs:` timestamps — enable date-range search (`C-c h R`)
+- The `@comp__` filename prefix — used by composite notes to stay out of normal searches

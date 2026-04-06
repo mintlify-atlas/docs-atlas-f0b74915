@@ -1,0 +1,208 @@
+---
+title: "Commands"
+description: "Every interactive command in Haystack with descriptions"
+---
+
+All Haystack commands are available via `M-x`. Most are also reachable through `haystack-prefix-map` — see [Keybindings](/reference/keybindings) for the recommended setup.
+
+## Search
+
+<ResponseField name="haystack-run-root-search" type="command">
+  Prompt for a search term and run ripgrep across the entire notes directory. Results appear in a new `*haystack:1:TERM*` buffer. Accepts `&` (AND), `|` (OR), grouping with parentheses, and per-token prefix modifiers (`=`, `/`, `~`, `!`, `>`, `<`).
+
+  With a `C-u` prefix, composites (`@comp__*` files) are included in results.
+</ResponseField>
+
+<ResponseField name="haystack-run-root-search-at-point" type="command">
+  Search the word under the cursor without prompting. Hyphens and underscores are treated as part of the word, so `bevy-ecs` and `my_note` are captured whole. If a region is active, the region text is used instead.
+</ResponseField>
+
+<ResponseField name="haystack-search-region" type="command">
+  Feed the active region directly into a root search.
+</ResponseField>
+
+<ResponseField name="haystack-filter-further" type="command">
+  Narrow the current results to files also matching a new term. Opens a child buffer scoped to the files currently in view, extending the filter chain. All prefix modifiers apply.
+</ResponseField>
+
+<ResponseField name="haystack-filter-further-by-date" type="command">
+  Filter the current results by a date range at the line level. Only lines containing an `hs:` timestamp within the specified range are kept. This is intentionally line-level — the user's mental model is "show me timestamped entries in this range," not "show me all content from files that happen to contain a timestamp in range."
+</ResponseField>
+
+<ResponseField name="haystack-search-date-range" type="command">
+  Search the notes directory for files containing an `hs:` Haystack timestamp within a date range you specify. Prompts for start and end bounds; accepts absolute dates (`2025-06-15`), partial dates (`2025-06`), relative offsets (`-7d`, `-2w`, `-3m`, `-1y`), and keywords (`today`, `yesterday`, `this-week`, `last-week`, `this-month`, `last-month`). Keywords that resolve to a range fill both bounds automatically.
+</ResponseField>
+
+<ResponseField name="haystack-search-composites" type="command">
+  Search only composite (`@comp__*`) files. By default composites are excluded from all searches; this command searches them exclusively.
+</ResponseField>
+
+## Note creation
+
+<ResponseField name="haystack-new-note" type="command">
+  Prompt for a slug and optional file extension, then create a timestamped note file with automatically generated frontmatter. The file is named `YYYYMMDDHHMMSS-slug.ext`. If the notes directory does not exist, Haystack offers to create it.
+</ResponseField>
+
+<ResponseField name="haystack-new-note-with-moc" type="command">
+  Create a new note and insert the current results as formatted links in one step. Equivalent to `haystack-new-note` followed by `haystack-yank-moc`, but without leaving the results buffer in between. The MOC text is also pushed to the kill ring.
+
+  Available as `N` in results buffers.
+</ResponseField>
+
+<ResponseField name="haystack-new-note-from-region" type="command">
+  Create a new note and insert the active region text after the frontmatter sentinel, combining note creation and content seeding in a single step.
+</ResponseField>
+
+## Organization
+
+<ResponseField name="haystack-yank-moc" type="command">
+  Yank MOC links at point in the current buffer. Inserts the links that were previously copied to the kill ring with `c` in a results buffer. Links are formatted based on the destination file's extension (Org, Markdown, code comment, or plain text).
+</ResponseField>
+
+<ResponseField name="haystack-compose" type="command">
+  Build a composite staging buffer from the current results. Each source file appears as an org heading with a link and up to `haystack-composite-max-lines` lines of content windowed around the first match. From the staging buffer, `C-c C-c` writes the composite to disk and `C-c C-k` discards it.
+
+  Available as `C-c C-c` in results buffers.
+</ResponseField>
+
+<ResponseField name="haystack-find-mentions" type="command">
+  Open a results buffer showing every note in your corpus that mentions the current note by its slug — a literal full-text search with no expansion groups. The buffer is labelled `*haystack-ref:*` and supports all filter-further narrowing.
+</ResponseField>
+
+<ResponseField name="haystack-insert-mentions" type="command">
+  Run the same search as `haystack-find-mentions` but skip the results buffer. Shows you the count ("N mentions found") and on `y` or RET inserts the links directly. Press SPC to open the full results buffer instead, or `q` to abort. Zero results inserts a boilerplate no-ref comment.
+</ResponseField>
+
+<ResponseField name="haystack-mentions-yank-to-origin" type="command">
+  Append a file-type separator and formatted mention links to the origin note, then kill the entire mentions tree. Filter the mentions buffer first to trim the list before committing. Available as `Y` in mentions results buffers.
+</ResponseField>
+
+## Frecency
+
+<ResponseField name="haystack-frecent" type="command">
+  Jump to a frecent search via `completing-read`, sorted by score. By default shows only **leaf** entries — chains that are not intermediate steps toward a more-visited deeper search. Scores are shown as completion annotations; Vertico and Orderless work out of the box.
+
+  Use `C-u haystack-frecent` to show all recorded chains.
+</ResponseField>
+
+<ResponseField name="haystack-frecent-all" type="command">
+  Like `haystack-frecent` but always shows all recorded entries, equivalent to `C-u haystack-frecent`.
+</ResponseField>
+
+<ResponseField name="haystack-describe-frecent" type="command">
+  Open a diagnostic buffer showing all frecency entries with their score, visit count, and days since last access. Supports sorting, pin toggling, and bulk deletion. See [Results buffer keys](/reference/results-buffer-keys) for the key bindings active in this buffer.
+</ResponseField>
+
+## Expansion groups
+
+<ResponseField name="haystack-associate" type="command">
+  Link two terms into a synonym group. When either term is searched, the query automatically expands to a ripgrep alternation across all group members. Handles creating a new group, adding to an existing group, moving a term between groups (with confirmation), or detecting an existing grouping (no-op).
+</ResponseField>
+
+<ResponseField name="haystack-dissolve-group" type="command">
+  Remove an entire expansion group. All member terms revert to literal matching.
+</ResponseField>
+
+<ResponseField name="haystack-rename-group-root" type="command">
+  Rename the canonical root term of an expansion group. Atomically updates frecency chain keys and renames any affected composite files.
+</ResponseField>
+
+<ResponseField name="haystack-describe-expansion-groups" type="command">
+  Display all expansion groups in a readable buffer.
+</ResponseField>
+
+<ResponseField name="haystack-validate-groups" type="command">
+  Check for duplicate terms across expansion groups and report any conflicts.
+</ResponseField>
+
+<ResponseField name="haystack-reload-expansion-groups" type="command">
+  Force-reload expansion groups from `.expansion-groups.el` on disk, discarding any in-memory state.
+</ResponseField>
+
+## Stop words
+
+<ResponseField name="haystack-add-stop-word" type="command">
+  Add a word to the stop list. Subsequent searches for this word will prompt the user to search anyway, remove from the list, or cancel.
+</ResponseField>
+
+<ResponseField name="haystack-remove-stop-word" type="command">
+  Remove a word from the stop list. The word will no longer trigger the stop word prompt.
+</ResponseField>
+
+<ResponseField name="haystack-describe-stop-words" type="command">
+  Browse the full stop word list in a readable buffer.
+</ResponseField>
+
+<ResponseField name="haystack-reload-stop-words" type="command">
+  Reload stop words from `.haystack-stop-words.el` on disk, discarding in-memory state. Use this after editing the file by hand.
+</ResponseField>
+
+<ResponseField name="haystack-reset-stop-words-to-defaults" type="command">
+  Replace the current stop word list with the built-in 182-word NLTK defaults and save. Use this to recover from an accidentally emptied stop-words file.
+</ResponseField>
+
+## Discoverability
+
+<ResponseField name="haystack-describe-discoverability" type="command">
+  Analyze term discoverability for the current note. Tokenizes the buffer, strips stop words, then queries ripgrep for each term's file count. Terms are sorted into four tiers: Isolated (0 files), Sparse, Connected, and Ubiquitous. Results appear as an org-mode buffer. Running the command again on the same note refreshes the existing buffer.
+
+  Only works from file-backed buffers whose file is inside `haystack-notes-directory`. Also available as `D` in results buffers (analyzes the file at point).
+</ResponseField>
+
+## Timestamps
+
+<ResponseField name="haystack-insert-timestamp" type="command">
+  Prompt for a date string and insert an `hs:` Haystack timestamp at the chosen precision. Accepts `C-u` to produce an inactive stamp (square brackets) that does not appear in org-agenda.
+</ResponseField>
+
+<ResponseField name="haystack-insert-timestamp-now" type="command">
+  Insert the current date and time as an `hs:` timestamp. Accepts `C-u` for an inactive stamp.
+</ResponseField>
+
+## Buffer and tree
+
+<ResponseField name="haystack-show-tree" type="command">
+  Open a tree view of all open Haystack buffers, showing the filter chain hierarchy with the current buffer marked. Available as `t` in results buffers and globally at `C-c h t`.
+</ResponseField>
+
+## Frontmatter
+
+<ResponseField name="haystack-regenerate-frontmatter" type="command">
+  Rebuild the frontmatter block in an existing note, preserving everything after the `%%% haystack-end-frontmatter %%%` sentinel.
+</ResponseField>
+
+<ResponseField name="haystack-describe-frontmatter-styles" type="command">
+  Display all registered frontmatter comment styles with their prefix/suffix tokens and associated file extensions.
+</ResponseField>
+
+<ResponseField name="haystack-describe-moc-languages" type="command">
+  Display all registered MOC data-format languages with their comment prefix tokens and associated file extensions.
+</ResponseField>
+
+## View
+
+<ResponseField name="haystack-view-full" type="command">
+  Switch the current results buffer to Full view mode: standard grep-format output with file paths, line numbers, and content.
+</ResponseField>
+
+<ResponseField name="haystack-view-compact" type="command">
+  Switch the current results buffer to Compact view mode: file paths are replaced with human-readable titles via overlays; line numbers and content remain visible.
+</ResponseField>
+
+<ResponseField name="haystack-view-files" type="command">
+  Switch the current results buffer to Files view mode: one line per unique file, no line numbers or content.
+</ResponseField>
+
+## Demo
+
+<ResponseField name="haystack-demo" type="command">
+  Start demo mode with a bundled 110-note corpus. Copies the notes into a temporary directory and points Haystack there. Your real `haystack-notes-directory` is untouched. A warning banner appears in every results buffer as a reminder.
+</ResponseField>
+
+<ResponseField name="haystack-demo-stop" type="command">
+  Stop demo mode. Kills all demo buffers, deletes the temporary directory, and restores your previous configuration.
+</ResponseField>
+
+<ResponseField name="haystack-demo-seed-frecency" type="command">
+  Seed the frecency history for demo mode so that frecency features like `haystack-frecent` are populated immediately. Run this after starting demo mode to explore the full feature set.
+</ResponseField>

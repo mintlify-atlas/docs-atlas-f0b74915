@@ -1,0 +1,155 @@
+---
+title: "Configuration"
+description: "All defcustom variables for configuring Haystack"
+---
+
+All variables below are `defcustom` declarations and appear in the Emacs Customize interface under the `haystack` group (`M-x customize-group RET haystack RET`).
+
+## Core settings
+
+<ResponseField name="haystack-notes-directory" type="directory or nil" default="nil">
+  Root directory for notes. Must be set before using any Haystack command. If the directory does not exist, Haystack will offer to create it when you first try to create a note.
+
+  ```elisp
+  (setq haystack-notes-directory "~/notes")
+  ```
+</ResponseField>
+
+<ResponseField name="haystack-default-extension" type="string" default='"org"'>
+  Default file extension for new notes created with `haystack-new-note`. Must be a string without a leading dot (e.g. `"org"`, `"md"`, `"txt"`). The extension can be overridden per note at the creation prompt.
+</ResponseField>
+
+<ResponseField name="haystack-context-width" type="natnum" default="60">
+  Number of content characters shown around each match in results buffers. When a result line's content exceeds this width, it is truncated to a window of this many characters centered on the match, with `...` at either end. Increase for more context; decrease for tighter lines.
+</ResponseField>
+
+<ResponseField name="haystack-file-glob" type="list of strings or nil" default="nil">
+  Restrict searches to files matching these glob patterns. Each entry is passed as a separate `--glob` argument to ripgrep. Useful when your notes directory contains mixed file types and you only want to search a subset.
+
+  `nil` means search all files (no restriction).
+
+  ```elisp
+  (setq haystack-file-glob '("*.org" "*.md"))
+  ```
+</ResponseField>
+
+## Search performance
+
+<ResponseField name="haystack-volume-gate-threshold" type="natnum or nil" default="2000">
+  Minimum result line count that triggers the volume gate prompt. When a search would produce at least this many result lines, Haystack asks for confirmation before populating the results buffer. Set to `nil` to disable the gate entirely.
+</ResponseField>
+
+<ResponseField name="haystack-volume-gate-style" type="symbol" default="'exact">
+  Controls how the volume gate counts results before prompting.
+
+  - `'exact` — run `rg --count` across the full candidate set and report precise line and file counts in the prompt.
+  - `'fast` — run `rg --count --max-count=1` and cap output at the threshold. Memory cost is bounded by the threshold rather than corpus size. The prompt says "at least N" instead of an exact count.
+</ResponseField>
+
+<ResponseField name="haystack-max-columns" type="natnum" default="500">
+  Maximum line width passed to ripgrep via `--max-columns`. Lines longer than this value are omitted from results and replaced with a placeholder. Increase for corpora with long prose lines; decrease to reduce memory allocation on very wide content. Prevents minified or base64-encoded content from polluting results.
+</ResponseField>
+
+## MOC
+
+<ResponseField name="haystack-moc-code-style" type="symbol" default="'data">
+  How MOC links are formatted when yanking into code files.
+
+  - `'data` — language-appropriate structured data block (e.g. a JS array, Python list, Elisp `defvar`). Falls back to `'comment` for extensions with no registered data formatter.
+  - `'comment` — one link per line, prefixed with the language's comment syntax.
+</ResponseField>
+
+<ResponseField name="haystack-moc-data-formatters" type="alist">
+  Alist mapping file extensions to data-style MOC formatter functions. Each function receives `(loci chain)` and returns a formatted string. Built-in formatters cover JS/TS/JSX/TSX, Python, Elisp/Lisp dialects, and Lua/Fennel.
+
+  To add a language, push a new entry:
+
+  ```elisp
+  (push '("rb" . my-ruby-moc-formatter) haystack-moc-data-formatters)
+  ```
+
+  See [Hooks and extension points](/reference/customization-hooks) for a full example.
+</ResponseField>
+
+## Frecency
+
+<ResponseField name="haystack-frecency-save-interval" type="natnum or nil" default="60">
+  Idle seconds before frecency data is flushed to disk. Data is always flushed on Emacs shutdown regardless of this setting. Changing the value takes effect immediately.
+
+  Set to `nil` to write immediately on every buffer visit instead of deferring.
+</ResponseField>
+
+## Composite notes
+
+<ResponseField name="haystack-composite-max-lines" type="natnum or nil" default="300">
+  Maximum number of lines included per source file in a composite note. When a file exceeds this limit, a window of this many lines centered on the first search match is used, with ellipsis markers at the truncated ends.
+
+  Set to `nil` for no limit (the entire file is always included).
+</ResponseField>
+
+<ResponseField name="haystack-composite-all-matches" type="boolean" default="nil">
+  When non-nil, include one section per match line rather than one section per file. Files that appear multiple times in the results buffer get a separate composite section for each match line. The default (`nil`) includes each source file once, centered on its first match.
+</ResponseField>
+
+<ResponseField name="haystack-composite-protect" type="boolean" default="t">
+  When non-nil, intercept manual saves in composite buffers. Saving a composite buffer directly (`C-x C-s`) prompts you to create a new note with the buffer contents instead, keeping the composite file machine-generated. Set to `nil` to allow direct saves.
+</ResponseField>
+
+## View modes
+
+<ResponseField name="haystack-inherit-view-mode" type="boolean" default="nil">
+  When non-nil, child buffers created by `haystack-filter-further` and `haystack-filter-further-by-date` inherit the parent buffer's view mode instead of starting in Full view.
+</ResponseField>
+
+## Date search
+
+<ResponseField name="haystack-date-keywords" type="alist">
+  Alist mapping keyword strings to date resolver functions for date-range prompts. Each function takes no arguments and returns either a date string (fills one bound) or a `(START . END)` cons (fills both bounds automatically).
+
+  Six keywords are built in: `today`, `yesterday`, `this-week`, `last-week`, `this-month`, `last-month`.
+
+  Add custom keywords:
+
+  ```elisp
+  (push '("this-quarter" . my-this-quarter-resolver)
+        haystack-date-keywords)
+  ```
+</ResponseField>
+
+## Tree
+
+<ResponseField name="haystack-tree-depth-faces" type="list of faces">
+  Face list cycled through successive depth levels in `haystack-show-tree`. Each face is drawn from the active theme, so the tree adapts to colorscheme changes automatically.
+
+  Default: `(font-lock-keyword-face font-lock-function-name-face font-lock-variable-name-face font-lock-constant-face font-lock-string-face)`
+</ResponseField>
+
+## Discoverability
+
+<ResponseField name="haystack-discoverability-sparse-max" type="natnum" default="3">
+  Upper file-count boundary for the Sparse tier in discoverability analysis. Terms found in 1 to this many notes are classified as Sparse. Terms found in 0 notes are Isolated; terms above `haystack-discoverability-ubiquitous-min` are Ubiquitous.
+</ResponseField>
+
+<ResponseField name="haystack-discoverability-ubiquitous-min" type="natnum" default="500">
+  Lower file-count boundary for the Ubiquitous tier in discoverability analysis. Terms found in this many or more notes are classified as Ubiquitous — so common they may not be useful as search terms.
+</ResponseField>
+
+<ResponseField name="haystack-discoverability-split-compound-words" type="boolean" default="nil">
+  When non-nil, treat hyphens and underscores as word separators during tokenization. By default, hyphenated and underscored terms like `emacs-lisp` and `file_path` are kept as single tokens to preserve technical vocabulary. Set to `t` to split them into their component words.
+</ResponseField>
+
+## Frontmatter
+
+<ResponseField name="haystack-frontmatter-functions" type="alist">
+  Alist mapping file extensions to frontmatter generator functions. Each entry is `(EXT . FUNCTION)` where `EXT` is a lowercase extension string without a leading dot, and `FUNCTION` takes a single `title` argument and returns a complete frontmatter string ending with the `%%% haystack-end-frontmatter %%%` sentinel.
+
+  Built-in support covers: `org`, `md`/`markdown`, `html`/`htm`, `js`/`mjs`/`ts`/`tsx`, `rs`, `go`, `c`/`h`/`css`, `lua`/`hs`/`sql`, `txt`/`py`/`rb`/`sh`/`bash`, `el`/`lisp`/`cl`/`rkt`/`scm`/`ss`/`clj`/`cljs`/`cljc`/`fnl`/`fennel`, `ml`/`mli`.
+
+  See [Hooks and extension points](/reference/customization-hooks) for how to add support for new file types.
+</ResponseField>
+
+## Hooks
+
+<ResponseField name="haystack-after-create-hook" type="hook" default="nil">
+  Hook run after a note is successfully created with `haystack-new-note` or `haystack-new-note-with-moc`. The new file will be the current buffer when this hook runs. Appears in the Emacs Customize interface.
+</ResponseField>

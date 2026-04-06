@@ -1,0 +1,146 @@
+---
+title: "Hooks and extension points"
+description: "Hooks, macros, and public APIs for extending Haystack"
+---
+
+Haystack exposes several extension points for adding behavior without modifying the package source.
+
+## `haystack-after-create-hook`
+
+A `defcustom` hook run after a note is successfully created with `haystack-new-note` or `haystack-new-note-with-moc`. The new file is the current buffer when the hook fires, so `(buffer-file-name)` returns its path.
+
+Appears in the Emacs Customize interface under the `haystack` group.
+
+```elisp
+(add-hook 'haystack-after-create-hook
+          (lambda ()
+            ;; Example: open a drawer or template after creation
+            (goto-char (point-max))
+            (insert "\n")))
+```
+
+## `haystack-save-mode` and `haystack-save-hook`
+
+`haystack-save-mode` is a buffer-local minor mode. When enabled, it runs `haystack-save-hook` after every save of a file inside `haystack-notes-directory`. No default hook functions are provided; it is plumbing for on-save features you build yourself.
+
+Enable it in your init file for all notes:
+
+```elisp
+;; Run hook after saving any file in the notes directory
+(add-hook 'find-file-hook
+          (lambda ()
+            (when (and haystack-notes-directory
+                       (buffer-file-name)
+                       (file-in-directory-p (buffer-file-name)
+                                            (expand-file-name
+                                             haystack-notes-directory)))
+              (haystack-save-mode 1))))
+
+(add-hook 'haystack-save-hook #'my-on-note-save)
+```
+
+<Note>
+  `haystack-save-hook` only fires when `haystack-save-mode` is active in the buffer **and** the saved file is inside `haystack-notes-directory`. Files outside the notes directory are never affected.
+</Note>
+
+## Extending frontmatter
+
+Add support for new file types by registering a function in `haystack-frontmatter-functions`. Each entry is `(EXT . FUNCTION)` where `EXT` is the extension without a leading dot and `FUNCTION` takes a single `title` argument and returns a complete frontmatter string ending with the `%%% haystack-end-frontmatter %%%` sentinel.
+
+```elisp
+(defun my-haystack-frontmatter-toml (title)
+  (concat "# title = \"" title "\"\n"
+          "# date = \"" (format-time-string "%Y-%m-%d") "\"\n"
+          "# %%% haystack-end-frontmatter %%%\n"))
+
+(push '("toml" . my-haystack-frontmatter-toml)
+      haystack-frontmatter-functions)
+```
+
+See [Configuration](/reference/configuration) for the full list of built-in extensions.
+
+## Extending MOC data formatters
+
+Add structured data output for new languages by registering a function in `haystack-moc-data-formatters`. Each function receives `(loci chain)`:
+
+- `loci` — list of `(PATH . LINE)` conses, one per result file
+- `chain` — the search chain string (e.g. `"root=rust > filter=async"`) for use as a comment header
+
+The function must return a formatted string.
+
+`haystack-moc-quote-string` is available as a helper that produces a double-quoted string literal with internal quotes escaped — useful whenever the output language uses `"string"` syntax.
+
+**Example: Ruby array-of-hashes formatter**
+
+```elisp
+(defun my-haystack-moc-ruby (loci chain)
+  (let ((entries
+         (mapcar (lambda (locus)
+                   ;; (car locus) → absolute path string
+                   ;; (cdr locus) → integer line number
+                   (format "  { title: %s, path: %s, line: %d },"
+                           (haystack-moc-quote-string
+                            ;; haystack--pretty-title strips the
+                            ;; timestamp prefix and extension
+                            (haystack--pretty-title
+                             (file-name-nondirectory (car locus))))
+                           (haystack-moc-quote-string (car locus))
+                           (cdr locus)))
+                 loci)))
+    (concat "# haystack: " chain "\n"
+            "HAYSTACK = [\n"
+            (mapconcat #'identity entries "\n")
+            "\n].freeze\n")))
+
+(push '("rb" . my-haystack-moc-ruby) haystack-moc-data-formatters)
+```
+
+Built-in formatters cover JS/TS/JSX/TSX, Python, Elisp/Lisp dialects, and Lua/Fennel. Adding an entry for an extension already covered by the built-ins replaces the built-in formatter.
+
+## Extending date keywords
+
+Add custom keyword shortcuts for the date-range prompt by pushing entries into `haystack-date-keywords`. Each resolver function takes no arguments and returns either:
+
+- A date string — fills only the bound the keyword was entered in.
+- A `(START . END)` cons — fills both bounds automatically (no second prompt).
+
+```elisp
+(defun my-this-quarter ()
+  "Return (START . END) for the current calendar quarter."
+  (let* ((month (string-to-number (format-time-string "%m")))
+         (quarter-start-month (* 3 (/ (1- month) 3)))
+         (year (format-time-string "%Y"))
+         (start (format "%s-%02d-01" year (1+ quarter-start-month)))
+         (end-month (+ quarter-start-month 3))
+         (end (format "%s-%02d-31" year end-month)))
+    (cons start end)))
+
+(push '("this-quarter" . my-this-quarter) haystack-date-keywords)
+```
+
+## Extending `haystack-results-mode-map`
+
+You can rebind or add keys in the results buffer keymap. Changes take effect in all subsequently opened results buffers.
+
+```elisp
+;; Rebind `f' if you rely on follow-mode
+(define-key haystack-results-mode-map (kbd "f") #'follow-mode)
+(define-key haystack-results-mode-map (kbd "F") #'haystack-filter-further)
+```
+
+```elisp
+;; Add a custom action key
+(define-key haystack-results-mode-map (kbd "e")
+  (lambda ()
+    (interactive)
+    (my-export-haystack-results (current-buffer))))
+```
+
+<Tip>
+  Make keymap changes after Haystack is loaded. With `use-package`, put them in a `:bind-keymap` or `:config` block, or use `with-eval-after-load`:
+
+  ```elisp
+  (with-eval-after-load 'haystack
+    (define-key haystack-results-mode-map (kbd "f") #'follow-mode))
+  ```
+</Tip>

@@ -1,0 +1,62 @@
+---
+title: "Root search"
+description: "Starting a search from scratch across your entire notes directory."
+---
+
+`haystack-run-root-search` (`C-c h s`) prompts for a term and runs ripgrep across your entire notes directory. Results appear in a [grep-mode](https://www.gnu.org/software/emacs/manual/html_node/emacs/Grep-Searching.html) buffer named `*haystack:1:TERM*`.
+
+## Results buffer header
+
+The header shows the search chain, file count, match count, and navigation buttons:
+
+```text
+;;;;------------------------------------------------------------
+;;;;  Haystack
+;;;;  root=rust
+;;;;  12 files  ·  47 matches
+;;;;  [root]  [up]  [down]  [tree]
+;;;;------------------------------------------------------------
+```
+
+## Additional entry points
+
+**Search at point** — `haystack-run-root-search-at-point` (`C-c h .`) searches the word under the cursor without prompting. Hyphens and underscores are treated as part of the word, so `bevy-ecs` and `my_note` are captured whole. If a region is active, the region text is used instead.
+
+**Search region** — `haystack-search-region` (`C-c h r`) feeds the active region directly into a root search.
+
+## Volume gate
+
+Before populating a large results buffer, Haystack can run a preliminary count and prompt for confirmation.
+
+<Note>
+The volume gate fires when the estimated result line count meets or exceeds `haystack-volume-gate-threshold` (default `2000`). Set it to `nil` to disable the gate entirely.
+</Note>
+
+| Variable | Default | Description |
+|----------|---------|-------------|
+| `haystack-volume-gate-threshold` | `2000` | Line count that triggers the confirmation prompt. `nil` disables. |
+| `haystack-volume-gate-style` | `'exact` | `'exact` runs full `rg --count` for a precise count. `'fast` uses `--max-count=1` and caps output at the threshold — memory is bounded, but the prompt says "at least N" instead of an exact number. |
+
+## File glob restriction
+
+`haystack-file-glob` restricts searches to files matching the given glob patterns. Each entry is passed as a separate `--glob` argument to ripgrep.
+
+```elisp
+(setq haystack-file-glob '("*.org" "*.md"))
+```
+
+When `nil` (the default), all files in `haystack-notes-directory` are searched.
+
+## Column limit
+
+`haystack-max-columns` (default `500`) drops result lines longer than this value. Lines exceeding the limit are replaced with a ripgrep placeholder rather than included in the buffer. This prevents minified JavaScript, base64 blobs, and other wide content from polluting results.
+
+<Tip>
+Increase `haystack-max-columns` if you keep notes with long prose lines and no `fill-paragraph` wrapping.
+</Tip>
+
+## ripgrep requirement
+
+<Warning>
+ripgrep (`rg`) must be on your `PATH`. Haystack emits a `user-error` if `rg` is not found when a search is launched.
+</Warning>

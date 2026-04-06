@@ -1,0 +1,41 @@
+---
+title: "Find mentions"
+description: "Discover every note that mentions the current note by its slug."
+---
+
+`haystack-find-mentions` (`C-c h m`) opens a results buffer showing every note in your corpus that mentions the current note by its slug. This is a literal full-text search with no expansion groups applied.
+
+The results buffer is labelled `*haystack-ref:*` and supports all the usual filter-further narrowing.
+
+<Note>
+The origin note is automatically excluded from its own mentions results.
+</Note>
+
+## Appending mentions to the origin note
+
+From a mentions results buffer, press `Y` (`haystack-mentions-yank-to-origin`) to append a file-type separator followed by formatted links to the origin note, then kill the entire mentions tree.
+
+<Tip>
+Filter the mentions buffer first to trim the list to exactly what you want to record before pressing `Y`.
+</Tip>
+
+### Separator conventions by file type
+
+| Extension | Separator |
+|-----------|-----------|
+| `.org` | `-----` |
+| `.md`, `.markdown` | `---` |
+| `.html`, `.htm` | `<hr>` |
+| Other | `----` |
+
+## Inserting mentions directly
+
+`haystack-insert-mentions` (`C-c h M`) skips the results buffer entirely. It runs the same search, shows you the count ("N mentions found"), and waits for a response:
+
+| Key | Action |
+|-----|--------|
+| `y` or `RET` | Insert links directly at point |
+| `SPC` | Open the full results buffer instead |
+| `q` | Abort |
+
+If the search returns zero results, a boilerplate no-ref comment is inserted instead.

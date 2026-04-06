@@ -1,0 +1,111 @@
+---
+title: "Progressive filtering"
+description: How Haystack's branching filter tree lets you narrow search results without losing your place
+---
+
+Progressive filtering is the core workflow of Haystack. Each filter step opens a child buffer scoped to the files from its parent, building a tree of search results you can traverse, branch, and kill at will.
+
+## How it works
+
+From any results buffer, press `f` to filter further. Haystack prompts for a new term, scopes the search to only the files currently in view, and opens a child buffer.
+
+<Steps>
+  <Step title="Run a root search">
+    Press `C-c h s` and type a term. A buffer opens showing every matching file across your notes directory.
+  </Step>
+  <Step title="Filter further">
+    Press `f` in the results buffer and type a new term. A child buffer opens showing only the files from step 1 that also contain this term.
+  </Step>
+  <Step title="Keep narrowing or branch">
+    Filter further again to go deeper, or go back to an earlier buffer (`u`) and filter with a different term. Both branches coexist.
+  </Step>
+</Steps>
+
+## Buffer naming convention
+
+Each buffer in the tree carries its full search chain in its name:
+
+```
+*haystack:1:rust*
+  *haystack:2:rust:/cargo*
+    *haystack:3:rust:/cargo:!/async*
+```
+
+The number is the depth level; each filter appended after the initial term is separated by `:`. This makes the chain visible in `C-x b` completions and the buffer list without opening the tree view.
+
+## Tree navigation
+
+| Key | Action |
+|-----|--------|
+| `u` | Go up to parent buffer |
+| `d` | Go down to child buffer |
+| `t` | Show the buffer tree |
+
+The tree view (`t` or `C-c h t`) gives a visual overview of all open Haystack buffers. The current buffer is marked with `←`:
+
+```
+  rust
+  ├── /cargo  ←
+  │   └── !/async
+  └── /tokio
+```
+
+Press `RET` on any line to visit that buffer and close the tree.
+
+## Branching
+
+You can create multiple children from one parent. Go back to any results buffer with `u` and press `f` again with a different term. Both child buffers are independent:
+
+```
+Search: "rust"         → 40 notes
+├── Filter: "/cargo"   → files whose path contains "cargo"
+│   └── Filter: "!/async" → exclude files mentioning "async"
+└── Filter: "/tokio"   → files whose path contains "tokio"
+```
+
+<Tip>
+Branching is useful for comparison: filter the same parent by two different terms and switch between the results buffers to see how the sets differ.
+</Tip>
+
+## Killing branches
+
+| Key | Action |
+|-----|--------|
+| `k` | Kill this buffer |
+| `K` | Kill this buffer and all descendants |
+| `M-k` | Kill the whole tree (walks to root, then kills) |
+
+Use `K` to prune a branch you no longer need without disturbing sibling branches. Use `M-k` when you are done with an entire search session.
+
+## How filters work
+
+<Note>
+Filters are **file-level**, not line-level. A filter means "notes containing X" — every line from a matching file appears in the results, not just the lines that match the filter term.
+</Note>
+
+This is a deliberate design invariant. When you filter for `bevy`, you get the complete content of every file that mentions "bevy" — because you want to read the note, not just the matching line.
+
+### Exception: date-range filtering
+
+Date-range filtering (`r` in a results buffer, or `C-c h R`) is intentionally line-level. It keeps only lines with matching `hs:` timestamps, because the mental model for "filter by date" is "show me timestamped entries in this range," not "show me all content from files that happen to contain a timestamp in range."
+
+## Input modifiers
+
+The filter prompt accepts prefixes that change how the term is interpreted:
+
+```
+[=]literal  [/]filename  [!]negate  [~]regex  [>]body  [<]frontmatter
+Filter:
+```
+
+| Prefix | Meaning | Example |
+|--------|---------|---------|
+| _(none)_ | Case-insensitive literal (or synonym-expanded) | `rust` |
+| `=` | Exact literal — suppress expansion | `=async` |
+| `/` | Filename filter — match path relative to notes directory | `/cargo` |
+| `~` | Raw regex — passed directly to ripgrep | `~foo\|bar` |
+| `!` | Negate — exclude files containing this term | `!async` |
+| `>` | Body only — match after the frontmatter sentinel | `>rust` |
+| `<` | Frontmatter only — match at or before the sentinel | `<title` |
+
+Modifiers compose: `!/pattern` negates a filename filter; `!>term` excludes files containing the term in the note body.
